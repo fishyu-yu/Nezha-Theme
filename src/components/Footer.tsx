@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { fetchSetting } from "@/lib/nezha-api";
+import { version as themeVersion } from "../../package.json";
 
 const Footer = ({
 	showQinglanCopyright = false,
@@ -52,6 +53,12 @@ const Footer = ({
 								rel="noopener"
 							>
 								nezha-dash
+							</a>
+							<a
+								href="https://github.com/fishyu-yu/Nezha-Theme"
+								className="ml-2"
+							>
+								Nezha-Theme v{themeVersion}
 							</a>
 							{import.meta.env.VITE_GIT_HASH && (
 								<a

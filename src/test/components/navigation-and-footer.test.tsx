@@ -11,6 +11,7 @@ import {
 } from "@/components/loading/ServerDetailLoading";
 import TabSwitch from "@/components/TabSwitch";
 import { createTestQueryClient, renderWithProviders } from "@/test/utils";
+import { version as themeVersion } from "../../../package.json";
 
 const apiMocks = vi.hoisted(() => ({
 	fetchSetting: vi.fn(),
@@ -48,6 +49,10 @@ describe("Footer", () => {
 		expect(screen.getByText("nezha-dash")).toHaveAttribute(
 			"href",
 			"https://github.com/hamster1963/nezha-dash",
+		);
+		expect(screen.getByText(`Nezha-Theme v${themeVersion}`)).toHaveAttribute(
+			"href",
+			"https://github.com/fishyu-yu/Nezha-Theme",
 		);
 		expect(await screen.findByText("9.9.9")).toBeInTheDocument();
 	});
