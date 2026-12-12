@@ -1,0 +1,11 @@
+{
+	"version": "0.0.1",
+	"configurations": [
+		{
+			"name": "Nezha guest preview",
+			"runtimeExecutable": "node",
+			"runtimeArgs": ["scripts/dev-mock.js", "--guest"],
+			"port": 5173
+		}
+	]
+}
