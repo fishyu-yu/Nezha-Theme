@@ -1,14 +1,14 @@
 import { spawn } from "node:child_process";
 
-const isWindows = process.platform === "win32";
-const pnpmCommand = isWindows ? "pnpm.cmd" : "pnpm";
+// Invoke Vite through Node, not a Windows .cmd shim (which needs a shell).
+const viteCli = "node_modules/vite/bin/vite.js";
 const mockArgs = process.argv.slice(2);
 
 const children = [
 	spawn(process.execPath, ["scripts/mock-nezha-server.js", ...mockArgs], {
 		stdio: "inherit",
 	}),
-	spawn(pnpmCommand, ["dev"], {
+	spawn(process.execPath, [viteCli], {
 		stdio: "inherit",
 	}),
 ];

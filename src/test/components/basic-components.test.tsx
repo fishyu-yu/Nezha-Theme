@@ -7,15 +7,14 @@ import ChartSkeleton from "@/components/loading/ChartSkeleton";
 import { Loader, LoadingSpinner } from "@/components/loading/Loader";
 import NetworkChartLoading from "@/components/NetworkChartLoading";
 import { SearchButton } from "@/components/SearchButton";
-import ServerOverview from "@/components/ServerOverview";
 import ServerUsageBar from "@/components/ServerUsageBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-
 import { CommandProvider } from "@/context/command-provider";
 import { StatusProvider } from "@/context/status-provider";
+import { StatusFilter } from "@/features/servers/server-controls";
 import { useCommand } from "@/hooks/use-command";
 import { useStatus } from "@/hooks/use-status";
 
@@ -113,18 +112,10 @@ describe("interactive app controls", () => {
 		expect(screen.getByText("command-open")).toBeInTheDocument();
 	});
 
-	it("lets overview cards update the global status filter", () => {
+	it("lets status buttons update the global status filter", () => {
 		render(
 			<StatusProvider>
-				<ServerOverview
-					total={3}
-					online={2}
-					offline={1}
-					up={1024}
-					down={2048}
-					upSpeed={512}
-					downSpeed={256}
-				/>
+				<StatusFilter total={3} online={2} offline={1} />
 				<StatusReadout />
 			</StatusProvider>,
 		);

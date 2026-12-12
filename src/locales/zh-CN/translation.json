@@ -1,4 +1,23 @@
 {
+	"terminal": {
+		"heading": "服务器概览",
+		"description": "实时查看节点状态、资源占用与网络流量。",
+		"search": "搜索节点",
+		"title": "监控终端",
+		"copy": "复制命令",
+		"copied": "已复制 ✓",
+		"manual": "请手动复制",
+		"summary": "共 {{total}} 个节点   ·   {{online}} 在线   ·   {{offline}} 离线",
+		"speed": "速率",
+		"transfer": "流量",
+		"map": "全球分布",
+		"mapHint": "查看节点在世界地图上的位置",
+		"services": "服务监控",
+		"servicesHint": "跟踪服务可用率和响应延迟",
+		"listView": "紧凑列表",
+		"listHint": "并排对比各节点的资源用量",
+		"nodes": "节点列表"
+	},
 	"glass": {
 		"search": "搜索",
 		"commandPalette": "搜索与快捷操作",

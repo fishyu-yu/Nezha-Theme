@@ -181,12 +181,12 @@ const MainApp: React.FC = () => {
 				/>
 			)}
 			<div
-				className={cn("app-shell glass-app flex w-full flex-col", {
-					"glass-app--gradient": !customBackgroundImage,
-					"glass-app--qinglan": !customBackgroundImage && qinglanAppearance,
+				className={cn("app-shell terminal-app", {
+					"has-wallpaper": customBackgroundImage,
+					"has-mobile-wallpaper": customMobileBackgroundImage,
 				})}
 			>
-				<main className="flex z-20 min-h-0 flex-1 flex-col gap-4 p-4 md:p-10 md:pt-8">
+				<main>
 					<RefreshToast />
 					<Header configurationLoading={configurationLoading} />
 					<DashCommand />

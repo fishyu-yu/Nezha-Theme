@@ -53,7 +53,7 @@ describe("ThemeProvider", () => {
 		expect(document.documentElement.style.colorScheme).toBe("dark");
 		expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute(
 			"content",
-			"hsl(30 15% 8%)",
+			"#0c0f0d",
 		);
 
 		await user.click(screen.getByRole("button", { name: "light" }));
@@ -160,7 +160,7 @@ describe("ThemeProvider", () => {
 
 		expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute(
 			"content",
-			"hsl(30 15% 8%)",
+			"#0c0f0d",
 		);
 	});
 

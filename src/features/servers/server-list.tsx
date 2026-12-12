@@ -18,7 +18,7 @@ export function ServerList({
 		<ServerEmptyState />
 	) : filteredServers.length > 0 ? (
 		inline === "1" ? (
-			<section className="flex flex-col gap-2 overflow-x-scroll p-px scrollbar-hidden mt-6 server-inline-list">
+			<section className="flex flex-col gap-2 mt-6 server-inline-list">
 				{filteredServers.map((serverInfo) => (
 					<ServerCardInline
 						key={serverInfo.id}

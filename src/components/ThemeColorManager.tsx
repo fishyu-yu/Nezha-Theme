@@ -24,7 +24,7 @@ export function ThemeColorManager() {
 
 			const themeColor =
 				currentTheme === "dark"
-					? "hsl(30 15% 8%)" // 深色模式背景色
+					? "#0c0f0d" // 深色模式背景色
 					: "hsl(0 0% 98%)"; // 浅色模式背景色
 
 			document

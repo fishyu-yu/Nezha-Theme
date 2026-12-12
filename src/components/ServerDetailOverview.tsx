@@ -1,4 +1,3 @@
-import { GlassButton, GlassCard } from "@zakisheriff/liquid-glass";
 import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
 import { useEffect, useState } from "react";
@@ -101,21 +100,14 @@ export default function ServerDetailOverview({
 	countries.registerLocale(enLocale);
 
 	return (
-		<GlassCard
-			className="glass-detail-panel"
-			padding="20px"
-			radius="24px"
-			intensity={3}
-		>
-			<GlassButton
-				className="server-name"
-				size="md"
-				variant="clear"
-				icon={<BackIcon />}
+		<section className="glass-detail-panel p-4 sm:p-5">
+			<button
+				type="button"
+				className="server-name inline-flex items-center gap-2 font-mono font-semibold text-left"
 				onClick={linkClick}
 			>
-				{name}
-			</GlassButton>
+				<BackIcon /> {name}
+			</button>
 			<section className="flex flex-wrap gap-2 mt-3">
 				<Card className="rounded-[10px] bg-transparent border-none shadow-none ring-0">
 					<CardContent className="px-1.5 py-1">
@@ -127,7 +119,8 @@ export default function ServerDetailOverview({
 								className={cn(
 									"text-[9px] rounded-[6px] w-fit px-1 py-0 -mt-[0.3px] dark:text-white",
 									{
-										" bg-green-800": online,
+										"bg-[var(--success)] text-[var(--paper)] dark:text-[var(--paper)]":
+											online,
 										" bg-red-600": !online,
 									},
 								)}
@@ -391,6 +384,6 @@ export default function ServerDetailOverview({
 					</CardContent>
 				</Card>
 			</section>
-		</GlassCard>
+		</section>
 	);
 }

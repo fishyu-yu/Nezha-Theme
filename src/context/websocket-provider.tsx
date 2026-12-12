@@ -1,6 +1,7 @@
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { restoreServerPublicNotes } from "@/lib/public-note-cache";
+import { serverSocketUrl } from "@/lib/server-socket";
 import type { NezhaWebsocketResponse } from "@/types/nezha-api";
 import {
 	WebSocketContext,
@@ -95,10 +96,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
 		};
 
 		try {
-			const wsUrl = new URL(url, window.location.origin);
-			wsUrl.protocol = wsUrl.protocol.replace("http", "ws");
-
-			ws.current = new WebSocket(wsUrl.toString());
+			ws.current = new WebSocket(serverSocketUrl(url));
 
 			ws.current.onopen = () => {
 				console.log("WebSocket connected");

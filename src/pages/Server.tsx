@@ -17,7 +17,6 @@ import { useSort } from "@/hooks/use-sort";
 import { useStatus } from "@/hooks/use-status";
 import { useWebSocketContext } from "@/hooks/use-websocket-context";
 import { fetchServerGroup, fetchService } from "@/lib/nezha-api";
-import { useRuntimeConfig } from "@/lib/runtime-config";
 
 export default function Servers({
 	backendError,
@@ -44,7 +43,7 @@ export default function Servers({
 	const hasServices =
 		!!serviceData?.data?.services &&
 		Object.keys(serviceData.data.services).length > 0;
-	const { lastData } = useWebSocketContext();
+	const { lastData, connected } = useWebSocketContext();
 	const { status } = useStatus();
 	const nezhaWsData = lastData;
 	const preferences = useServerPreferences(
@@ -53,8 +52,6 @@ export default function Servers({
 		!configurationLoading,
 	);
 	const { showServices, showMap, inline, currentGroup } = preferences;
-
-	const { backgroundImage: customBackgroundImage } = useRuntimeConfig();
 
 	const groupServerIdSets = useMemo(
 		() => selectGroupServerIds(groupData?.data),
@@ -101,6 +98,8 @@ export default function Servers({
 	return (
 		<div className="mx-auto w-full max-w-5xl px-0">
 			<ServerOverview
+				connected={connected}
+				group={currentGroup}
 				total={totalServers}
 				online={onlineServers}
 				offline={offlineServers}
@@ -115,14 +114,17 @@ export default function Servers({
 				hasServers={hasServers}
 				hasServices={hasServices}
 				groupTabs={groupTabs}
-				customBackgroundImage={customBackgroundImage}
-			/>
-			{hasServers && showMap === "1" && (
-				<GlobalMap now={nezhaWsData.now} serverList={nezhaWsData.servers} />
-			)}
-			{hasServers && showServices === "1" && (
-				<ServiceTracker serverList={filteredServers} />
-			)}
+				total={totalServers}
+				online={onlineServers}
+				offline={offlineServers}
+			>
+				{hasServers && showMap === "1" && (
+					<GlobalMap now={nezhaWsData.now} serverList={nezhaWsData.servers} />
+				)}
+				{hasServers && showServices === "1" && (
+					<ServiceTracker serverList={filteredServers} />
+				)}
+			</ServerControls>
 			<ServerList
 				hasServers={hasServers}
 				filteredServers={filteredServers}

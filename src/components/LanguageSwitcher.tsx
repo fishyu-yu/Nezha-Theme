@@ -1,5 +1,5 @@
-import { CheckCircleIcon, LanguageIcon } from "@heroicons/react/20/solid";
-import { GlassButton } from "@zakisheriff/liquid-glass";
+import { CheckCircleIcon } from "@heroicons/react/20/solid";
+import { Languages } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
 	DropdownMenu,
@@ -39,11 +39,14 @@ export function LanguageSwitcher() {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<GlassButton
-					size="sm"
+				<button
+					type="button"
+					className="header-icon"
 					aria-label="Change language"
-					icon={<LanguageIcon className="size-4" />}
-				/>
+					title="Language"
+				>
+					<Languages size={19} />
+				</button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent className="flex flex-col gap-0.5" align="end">
 				{localeItems.map((item, index) => (

@@ -1,4 +1,3 @@
-import { GlassSegmented } from "@zakisheriff/liquid-glass";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { safeSessionStorage } from "@/lib/storage";
@@ -43,7 +42,7 @@ export default function GroupSwitch({
 	useEffect(() => {
 		const container = scrollRef.current;
 		const selected = container?.querySelectorAll<HTMLElement>(
-			'[role="tablist"]:not([data-lg-copy]) > [role="tab"]',
+			'[role="tablist"] > [role="tab"]',
 		)[activeIndex];
 		if (
 			!container ||
@@ -66,18 +65,36 @@ export default function GroupSwitch({
 
 	return (
 		<div ref={scrollRef} className="glass-group-scroll">
-			<GlassSegmented
+			<div
 				className="glass-group-segments"
+				role="tablist"
 				aria-label={t("glass.groups", { defaultValue: "Server groups" })}
-				options={tabs.map((tab) =>
-					tab === "All" ? t("group.all", { defaultValue: "All" }) : tab,
-				)}
-				value={activeIndex}
-				onChange={(index) => {
-					const tab = tabs[index];
-					if (tab !== undefined) setCurrentTab(tab);
-				}}
-			/>
+			>
+				{tabs.map((tab, index) => (
+					<button
+						type="button"
+						role="tab"
+						aria-selected={index === activeIndex}
+						tabIndex={index === activeIndex ? 0 : -1}
+						key={tab}
+						onClick={() => setCurrentTab(tab)}
+						onKeyDown={(event) => {
+							if (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+								return;
+							event.preventDefault();
+							const next =
+								(index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) %
+								tabs.length;
+							setCurrentTab(tabs[next]);
+							scrollRef.current
+								?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+								[next]?.focus();
+						}}
+					>
+						{tab === "All" ? t("group.all", { defaultValue: "All" }) : tab}
+					</button>
+				))}
+			</div>
 		</div>
 	);
 }
