@@ -14,20 +14,22 @@ import { WebSocketProvider } from "./context/websocket-provider";
 import "./i18n";
 import "./index.css";
 import "@zakisheriff/liquid-glass/styles.css";
-import "./liquid-glass.css";
+import "./terminal.css";
+import { SERVER_SOCKET_PATH } from "./lib/server-socket";
 // Bundled instead of loaded from jsdelivr: the CDN <link> in index.html was
 // render-blocking and unreliable on mainland networks. Vite hashes the flag
 // sprites into assets/, so they inherit the immutable cache headers.
 import "flag-icons/css/flag-icons.min.css";
 
 const queryClient = new QueryClient();
-const ReactQueryDevtools = import.meta.env.DEV
-	? lazy(() =>
-			import("@tanstack/react-query-devtools").then((module) => ({
-				default: module.ReactQueryDevtools,
-			})),
-		)
-	: null;
+const ReactQueryDevtools =
+	import.meta.env.DEV && import.meta.env.VITE_QUERY_DEVTOOLS === "true"
+		? lazy(() =>
+				import("@tanstack/react-query-devtools").then((module) => ({
+					default: module.ReactQueryDevtools,
+				})),
+			)
+		: null;
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
@@ -35,10 +37,10 @@ if (!rootElement) {
 }
 
 ReactDOM.createRoot(rootElement).render(
-	<ThemeProvider storageKey="vite-ui-theme">
+	<ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
 		<ThemeColorManager />
 		<QueryClientProvider client={queryClient}>
-			<WebSocketProvider url="/api/v1/ws/server">
+			<WebSocketProvider url={SERVER_SOCKET_PATH}>
 				<CommandProvider>
 					<StatusProvider>
 						<SortProvider>

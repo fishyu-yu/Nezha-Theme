@@ -89,7 +89,7 @@ export default function ServerDetailChart({
 				isLogin={isLogin}
 				isTsdbEnabled={isTsdbEnabled}
 			/>
-			<section className="grid md:grid-cols-2 lg:grid-cols-3 grid-cols-1 gap-3 server-charts">
+			<section className="grid md:grid-cols-2 grid-cols-1 gap-3 server-charts">
 				<LocalErrorBoundary title="CPU" resetKey={chartResetKey}>
 					<CpuChart
 						now={nezhaWsData.now}

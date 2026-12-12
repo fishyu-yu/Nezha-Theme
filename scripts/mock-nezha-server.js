@@ -525,8 +525,8 @@ const httpServer = http.createServer((request, response) => {
 				data: {
 					config: {
 						debug: true,
-						language: "en-US",
-						site_name: `Nezha Mock ${serverCount}`,
+						language: "zh-CN",
+						site_name: "Nezha",
 						user_template: "",
 						admin_template: "",
 						custom_code: "",

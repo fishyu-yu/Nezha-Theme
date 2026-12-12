@@ -1,146 +1,195 @@
 import {
-	ArrowDownIcon,
-	ArrowsUpDownIcon,
-	ArrowUpIcon,
-	ChartBarSquareIcon,
-	MapIcon,
-	ViewColumnsIcon,
-} from "@heroicons/react/20/solid";
-import { GlassButton, GlassSwitch } from "@zakisheriff/liquid-glass";
-import { useId } from "react";
+	Activity,
+	ArrowDown,
+	ArrowUp,
+	ArrowUpDown,
+	ChevronDown,
+	Globe,
+	Rows3,
+	Server,
+} from "lucide-react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import GroupSwitch from "@/components/GroupSwitch";
 import { SORT_TYPES, type SortContextType } from "@/context/sort-context";
-import { cn } from "@/lib/utils";
+import { useStatus } from "@/hooks/use-status";
 import type { useServerPreferences } from "./use-server-preferences";
 
-type Props = ReturnType<typeof useServerPreferences> &
-	SortContextType & {
-		hasServers: boolean;
-		hasServices: boolean;
-		groupTabs: string[];
-		customBackgroundImage: string | undefined;
-	};
+type Counts = { total: number; online: number; offline: number };
 
-export function ServerControls({
-	hasServers,
-	hasServices,
-	groupTabs,
-	customBackgroundImage,
-	showMap,
-	showServices,
-	inline,
-	currentGroup,
-	handleTagChange,
-	toggleMap,
-	toggleServices,
-	toggleInline,
+export function StatusFilter({ total, online, offline }: Counts) {
+	const { t } = useTranslation();
+	const { status, setStatus } = useStatus();
+	const filters = [
+		["all", "serverOverview.totalServers", "group.all", total],
+		["online", "serverOverview.onlineServers", "online", online],
+		["offline", "serverOverview.offlineServers", "offline", offline],
+	] as const;
+	return (
+		<div className="node-filter">
+			{filters.map(([key, label, text, count]) => (
+				<button
+					type="button"
+					key={key}
+					aria-label={t(label)}
+					aria-pressed={status === key}
+					onClick={() => setStatus(key)}
+				>
+					{t(text)} <span>{count}</span>
+				</button>
+			))}
+		</div>
+	);
+}
+
+function SortControl({
 	sortType,
 	sortOrder,
 	setSortType,
 	setSortOrder,
-}: Props) {
+}: SortContextType) {
 	const { t } = useTranslation();
-	const viewId = useId();
+	const Direction =
+		sortType === "default"
+			? ArrowUpDown
+			: sortOrder === "asc"
+				? ArrowUp
+				: ArrowDown;
 	return (
-		<div
-			hidden={!hasServers}
-			className="flex mt-6 items-center justify-between gap-3 server-overview-controls"
-		>
-			<section className="glass-view-options">
-				<label className="glass-view-option" htmlFor={`${viewId}-map`}>
-					<MapIcon aria-hidden="true" />
-					<GlassSwitch
-						id={`${viewId}-map`}
-						aria-label={t("glass.map", { defaultValue: "Map" })}
-						checked={showMap === "1"}
-						onChange={toggleMap}
-					/>
-				</label>
-				{hasServices && (
-					<label className="glass-view-option" htmlFor={`${viewId}-services`}>
-						<ChartBarSquareIcon aria-hidden="true" />
-						<GlassSwitch
-							id={`${viewId}-services`}
-							aria-label={t("glass.services", {
-								defaultValue: "Service monitoring",
-							})}
-							checked={showServices === "1"}
-							onChange={toggleServices}
-						/>
-					</label>
-				)}
-				<label className="glass-view-option" htmlFor={`${viewId}-list`}>
-					<ViewColumnsIcon aria-hidden="true" />
-					<GlassSwitch
-						id={`${viewId}-list`}
-						aria-label={t("glass.listView", { defaultValue: "List view" })}
-						checked={inline === "1"}
-						onChange={toggleInline}
-					/>
-				</label>
-				<GroupSwitch
-					tabs={groupTabs}
-					currentTab={currentGroup}
-					setCurrentTab={handleTagChange}
-				/>
-			</section>
-			<div
-				className={cn(
-					"glass-sort flex items-center rounded-full border border-stone-200 bg-white text-sm text-stone-600 shadow-xs transition-all dark:border-stone-800 dark:bg-stone-800 dark:text-stone-300 dark:shadow-none shrink-0",
-					{
-						"dark:border-stone-600/80 dark:bg-stone-800/80 bg-white/75":
-							customBackgroundImage,
-					},
-					{
-						" text-blue-600  dark:text-blue-400": sortType !== "default",
-					},
-				)}
+		<div className="node-sort">
+			<button
+				type="button"
+				aria-label="Toggle sort direction"
+				title={t("sort.label")}
+				disabled={sortType === "default"}
+				onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
 			>
-				<GlassButton
-					aria-label="Toggle sort direction"
-					onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-					disabled={sortType === "default"}
-					variant="clear"
-					size="sm"
-					icon={
-						sortType === "default" ? (
-							<ArrowsUpDownIcon />
-						) : sortOrder === "asc" ? (
-							<ArrowUpIcon />
-						) : (
-							<ArrowDownIcon />
-						)
-					}
+				<Direction size={16} aria-hidden />
+			</button>
+			<label>
+				<select
+					aria-label="Sort metric"
+					value={sortType}
+					onChange={(event) => {
+						const value = event.target.value as typeof sortType;
+						setSortType(value);
+						if (value === "default") setSortOrder("desc");
+					}}
 				>
-					{t("sort.label")}
-				</GlassButton>
-				<span className="text-stone-300 dark:text-stone-600 mb-0.5">|</span>
-				<span className="relative ml-2 mr-3.25 inline-flex items-center">
-					<span
-						className="pointer-events-none select-none opacity-0 text-sm font-medium whitespace-nowrap"
-						aria-hidden
+					{SORT_TYPES.map((type) => (
+						<option key={type} value={type}>
+							{t(`sort.types.${type.replace(/ /g, "_")}`)}
+						</option>
+					))}
+				</select>
+				<ChevronDown size={14} aria-hidden />
+			</label>
+		</div>
+	);
+}
+
+type Props = ReturnType<typeof useServerPreferences> &
+	SortContextType &
+	Counts & {
+		hasServers: boolean;
+		hasServices: boolean;
+		groupTabs: string[];
+		children: ReactNode;
+	};
+
+export function ServerControls(props: Props) {
+	const { t } = useTranslation();
+	const {
+		hasServers,
+		hasServices,
+		groupTabs,
+		currentGroup,
+		handleTagChange,
+		children,
+	} = props;
+	const cards = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const group = cards.current;
+		if (
+			!hasServers ||
+			!group ||
+			!window.IntersectionObserver ||
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches
+		)
+			return;
+		const observer = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) return;
+			group.classList.add("enter");
+			observer.disconnect();
+		});
+		observer.observe(group);
+		return () => observer.disconnect();
+	}, [hasServers]);
+
+	const options = [
+		{
+			key: "map",
+			icon: Globe,
+			value: props.showMap,
+			toggle: props.toggleMap,
+			hint: "terminal.mapHint",
+		},
+		{
+			key: "services",
+			icon: Activity,
+			value: props.showServices,
+			toggle: props.toggleServices,
+			hint: hasServices ? "terminal.servicesHint" : "serviceTracker.noService",
+			disabled: !hasServices,
+		},
+		{
+			key: "listView",
+			icon: Rows3,
+			value: props.inline,
+			toggle: props.toggleInline,
+			hint: "terminal.listHint",
+		},
+	];
+	return (
+		<div hidden={!hasServers} className="server-overview-controls">
+			<div className="view-options" ref={cards}>
+				{options.map(({ key, icon: Icon, value, toggle, hint, disabled }) => (
+					<button
+						type="button"
+						role="switch"
+						className="view-card"
+						aria-checked={value === "1"}
+						disabled={disabled}
+						onClick={toggle}
+						key={key}
+						aria-label={t(`glass.${key}`)}
 					>
-						{t(`sort.types.${sortType.replace(/ /g, "_")}`)}
-					</span>
-					<select
-						aria-label="Sort metric"
-						value={sortType}
-						onChange={(e) => {
-							const val = e.target.value as typeof sortType;
-							setSortType(val);
-							if (val === "default") setSortOrder("desc");
-						}}
-						className="absolute inset-0 cursor-pointer appearance-none bg-transparent text-sm font-medium outline-none"
-					>
-						{SORT_TYPES.map((type) => (
-							<option key={type} value={type}>
-								{t(`sort.types.${type.replace(/ /g, "_")}`)}
-							</option>
-						))}
-					</select>
-				</span>
+						<Icon
+							className="view-icon"
+							size={25}
+							strokeWidth={1.65}
+							aria-hidden
+						/>
+						<span className="view-switch" aria-hidden />
+						<strong>{t(`terminal.${key}`)}</strong>
+						<span className="view-hint">{t(hint)}</span>
+					</button>
+				))}
 			</div>
+			{children}
+			<div className="node-tools">
+				<h2>
+					<Server size={19} aria-hidden />
+					{t("terminal.nodes")}
+				</h2>
+				<StatusFilter {...props} />
+				<SortControl {...props} />
+			</div>
+			<GroupSwitch
+				tabs={groupTabs}
+				currentTab={currentGroup}
+				setCurrentTab={handleTagChange}
+			/>
 		</div>
 	);
 }

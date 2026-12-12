@@ -59,7 +59,7 @@ function ServerCardInline({
 		<section>
 			<Card
 				className={cn(
-					"flex w-full min-w-[900px] cursor-pointer items-center justify-start gap-3 p-3 transition-all hover:shadow-sm hover:ring-stone-300 md:px-5 lg:flex-row dark:hover:ring-stone-700",
+					"flex w-full cursor-pointer items-center justify-start gap-3 p-3 transition-all hover:shadow-sm hover:ring-stone-300 md:px-5 lg:flex-row dark:hover:ring-stone-700",
 					{
 						"bg-card/70": customBackgroundImage,
 					},
@@ -203,7 +203,7 @@ function ServerCardInline({
 	) : (
 		<Card
 			className={cn(
-				"flex  min-h-[61px] min-w-[900px] items-center justify-start p-3 md:px-5 flex-row cursor-pointer hover:bg-accent/50 transition-colors",
+				"flex  min-h-[61px] items-center justify-start p-3 md:px-5 flex-row cursor-pointer hover:bg-accent/50 transition-colors",
 				{
 					"bg-card/70": customBackgroundImage,
 				},

@@ -1,5 +1,4 @@
-import { MagnifyingGlassIcon } from "@heroicons/react/20/solid";
-import { GlassButton } from "@zakisheriff/liquid-glass";
+import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCommand } from "@/hooks/use-command";
 
@@ -7,14 +6,19 @@ export function SearchButton() {
 	const { t } = useTranslation();
 	const { openCommand } = useCommand();
 	const label = t("glass.search", { defaultValue: "Search" });
+	const isMac = /macintosh|mac os x/i.test(navigator.userAgent);
 	return (
-		<GlassButton
+		<button
+			type="button"
+			className="search-trigger"
 			aria-label={label}
 			aria-haspopup="dialog"
 			title={label}
-			size="sm"
-			icon={<MagnifyingGlassIcon className="size-4" />}
 			onClick={openCommand}
-		/>
+		>
+			<Search size={17} aria-hidden />
+			<span>{t("terminal.search")}</span>
+			<kbd>{isMac ? "⌘ K" : "Ctrl K"}</kbd>
+		</button>
 	);
 }

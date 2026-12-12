@@ -62,7 +62,7 @@ export const ServiceTrackerClient: React.FC<ServiceTrackerProps> = ({
 				},
 			)}
 		>
-			<div className="flex justify-between items-center">
+			<div className="flex flex-wrap justify-between items-center gap-2 wrap-anywhere">
 				<div className="flex items-center gap-2">
 					<div
 						className={cn(
@@ -100,12 +100,10 @@ export const ServiceTrackerClient: React.FC<ServiceTrackerProps> = ({
 							<TooltipTrigger asChild>
 								<div
 									className={cn(
-										"relative flex-1 h-7 rounded-[8px] transition-all duration-200 cursor-help",
+										"relative flex-1 h-7 rounded-[3px] cursor-help",
 										"before:absolute before:inset-0 before:rounded-[4px] before:opacity-0 hover:before:opacity-100 before:bg-white/10 before:transition-opacity",
 										"after:absolute after:inset-0 after:rounded-[4px] after:shadow-[inset_0_1px_--theme(--color-white/10%)]",
-										day.completed
-											? "bg-linear-to-b from-green-500/90 to-green-600 shadow-[0_1px_2px_--theme(--color-green-600/30%)]"
-											: "bg-linear-to-b from-red-500/80 to-red-600/90 shadow-[0_1px_2px_--theme(--color-red-600/30%)]",
+										day.completed ? "bg-[var(--subtle)]" : "bg-rose-500",
 									)}
 								/>
 							</TooltipTrigger>

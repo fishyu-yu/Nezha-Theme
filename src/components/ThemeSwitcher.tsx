@@ -1,5 +1,5 @@
 import { CheckCircleIcon } from "@heroicons/react/20/solid";
-import { GlassButton } from "@zakisheriff/liquid-glass";
+
 import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Theme } from "@/components/ThemeProvider";
@@ -25,16 +25,15 @@ export function ModeToggle() {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<GlassButton
-					size="sm"
+				<button
+					type="button"
+					className="header-icon"
 					aria-label="Toggle theme"
-					icon={
-						<>
-							<Sun className="size-4 dark:hidden" />
-							<Moon className="hidden size-4 dark:block" />
-						</>
-					}
-				/>
+					title={t(`theme.${theme}`)}
+				>
+					<Sun className="size-[18px] dark:hidden" />
+					<Moon className="hidden size-[18px] dark:block" />
+				</button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent className="flex flex-col gap-0.5" align="end">
 				<DropdownMenuItem

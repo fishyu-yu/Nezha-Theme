@@ -1,12 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { GlassButton, GlassCard } from "@zakisheriff/liquid-glass";
-import { ImageMinus } from "lucide-react";
+import { ArrowUpRight, Clock3, ImageMinus } from "lucide-react";
 import { DateTime } from "luxon";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ModeToggle } from "@/components/ThemeSwitcher";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBackground } from "@/hooks/use-background";
 import { useLoginUser } from "@/hooks/use-login-user";
@@ -14,42 +12,29 @@ import { useWebSocketContext } from "@/hooks/use-websocket-context";
 import { fetchSetting } from "@/lib/nezha-api";
 import { useRuntimeConfig } from "@/lib/runtime-config";
 import { safeSessionStorage } from "@/lib/storage";
-import { cn } from "@/lib/utils";
 
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Loader, LoadingSpinner } from "./loading/Loader";
 import SkeletonBar from "./loading/SkeletonBar";
-import NumericText from "./NumericText";
 import { SearchButton } from "./SearchButton";
 
-interface TimeState {
-	hh: number;
-	mm: number;
-	ss: number;
-}
-
-const useCurrentTime = () => {
-	const [time, setTime] = useState<TimeState>({
-		hh: DateTime.now().setLocale("en-US").hour,
-		mm: DateTime.now().setLocale("en-US").minute,
-		ss: DateTime.now().setLocale("en-US").second,
-	});
-
+function Clock() {
+	const { t } = useTranslation();
+	const [time, setTime] = useState(() => DateTime.now().toFormat("HH:mm:ss"));
 	useEffect(() => {
-		const intervalId = setInterval(() => {
-			const now = DateTime.now().setLocale("en-US");
-			setTime({
-				hh: now.hour,
-				mm: now.minute,
-				ss: now.second,
-			});
-		}, 1000);
-
-		return () => clearInterval(intervalId);
+		const interval = window.setInterval(
+			() => setTime(DateTime.now().toFormat("HH:mm:ss")),
+			1000,
+		);
+		return () => window.clearInterval(interval);
 	}, []);
-
-	return time;
-};
+	return (
+		<time title={t("whereTheTimeIs")}>
+			<Clock3 size={14} aria-hidden />
+			{time}
+		</time>
+	);
+}
 
 function Header({
 	configurationLoading = false,
@@ -69,27 +54,24 @@ function Header({
 
 	const { lastData, connected, reconnect } = useWebSocketContext();
 
-	const onlineCount = connected ? (lastData ? lastData.online || 0 : 0) : "...";
+	const home = useLocation().pathname === "/";
 
 	const siteName = settingData?.data?.config?.site_name;
 	const brandingLoading = isLoading || configurationLoading;
 
 	const config = useRuntimeConfig();
-	const customLogo = config.customLogo || "/apple-touch-icon.png";
-	const customDesc = config.customDesc || t("nezha");
+	const customLogo = config.customLogo || "/terminal.svg";
+	const customDesc = config.customDesc || t("terminal.description");
 	const customMobileBackgroundImage = config.mobileBackgroundImage;
 
 	useEffect(() => {
 		const link =
-			document.querySelector("link[rel*='icon']") ||
+			document.querySelector<HTMLLinkElement>("link[rel*='icon']") ||
 			document.createElement("link");
-		// @ts-expect-error set link.type
-		link.type = "image/x-icon";
-		// @ts-expect-error set link.rel
 		link.rel = "shortcut icon";
-		// @ts-expect-error set link.href
+		link.removeAttribute("type");
 		link.href = customLogo;
-		document.getElementsByTagName("head")[0].appendChild(link);
+		document.head.appendChild(link);
 	}, [customLogo]);
 
 	useEffect(() => {
@@ -110,114 +92,113 @@ function Header({
 		}
 	};
 
-	const customBackgroundImage = backgroundImage;
-
+	const connection = (
+		<button
+			type="button"
+			className="connection"
+			disabled={connected}
+			data-connected={connected}
+			onClick={reconnect}
+			aria-label={connected ? undefined : t("retry")}
+		>
+			{connected ? <span className="status-dot" /> : <Loader visible />}
+			{connected &&
+				(lastData ? lastData.online || 0 : <SkeletonBar className="w-4 h-4" />)}
+			<span>{connected ? t("online") : t("offline")}</span>
+		</button>
+	);
 	return (
-		<div className="mx-auto w-full max-w-5xl">
-			<GlassCard
-				className="glass-header header-top"
-				padding="10px 12px"
-				radius="28px"
-				variant="clear"
-				intensity={5}
-			>
+		<header className="mx-auto w-full max-w-5xl">
+			<div className="header-top">
 				<Link
 					to="/"
+					className="site-name"
 					onClick={() => safeSessionStorage.removeItem("selectedGroup")}
 					aria-busy={brandingLoading}
-					className="cursor-pointer flex items-center sm:text-base text-sm font-medium"
 				>
-					<div className="mr-1 flex flex-row items-center justify-start header-logo">
+					<div className="header-logo">
 						{brandingLoading ? (
-							<Skeleton
-								aria-hidden="true"
-								className="h-6 w-6 rounded-md bg-muted-foreground/10 motion-reduce:animate-none"
-							/>
+							<Skeleton className="size-8 rounded-md" />
 						) : (
 							<img
-								width={40}
-								height={40}
+								width={32}
+								height={32}
 								alt="apple-touch-icon"
 								aria-hidden="true"
 								src={customLogo}
-								className="relative m-0! border-2 border-transparent h-6 w-6 object-cover object-top p-0!"
 							/>
 						)}
 					</div>
 					{brandingLoading ? (
-						<Skeleton className="h-6 w-20 rounded-[5px] bg-muted-foreground/10 motion-reduce:animate-none" />
+						<Skeleton className="h-6 w-20" />
 					) : (
-						siteName || "NEZHA"
-					)}
-					<Separator
-						orientation="vertical"
-						className="mx-2 hidden h-4 w-px md:block"
-					/>
-					{brandingLoading ? (
-						<Skeleton
-							aria-hidden="true"
-							className="hidden h-4 w-28 bg-muted-foreground/10 motion-reduce:animate-none md:block"
-						/>
-					) : (
-						<p className="hidden text-sm font-medium opacity-40 md:block">
-							{customDesc}
-						</p>
+						<span>{siteName || "Nezha"}</span>
 					)}
 				</Link>
-				<section className="flex items-center gap-2 header-handles">
-					<div className="hidden sm:flex items-center gap-2">
+				<nav className="header-handles">
+					<div className="hidden sm:flex">
 						<Links />
-						<DashboardLink />
 					</div>
 					<SearchButton />
 					<LanguageSwitcher />
 					<ModeToggle />
-					{(customBackgroundImage ||
+					{(backgroundImage ||
 						safeSessionStorage.getItem("savedBackgroundImage")) && (
-						<GlassButton
-							size="sm"
+						<button
+							type="button"
 							aria-label={t("glass.background", {
 								defaultValue: "Toggle background",
 							})}
-							aria-pressed={Boolean(customBackgroundImage)}
-							icon={<ImageMinus className="w-4 h-4" />}
+							aria-pressed={Boolean(backgroundImage)}
 							onClick={handleBackgroundToggle}
 							className={
-								customMobileBackgroundImage ? "glass-mobile-hide" : undefined
+								customMobileBackgroundImage
+									? "header-icon desktop-only"
+									: "header-icon"
 							}
-						/>
+						>
+							<ImageMinus size={17} />
+						</button>
 					)}
-					<GlassButton
-						variant="clear"
-						size="sm"
-						onClick={connected ? undefined : reconnect}
-						aria-label={connected ? undefined : t("retry")}
-						className="glass-connection"
-					>
-						{connected && !lastData ? (
-							<SkeletonBar className="h-4 w-4" />
-						) : connected ? (
-							<NumericText value={onlineCount} />
-						) : (
-							<Loader visible={true} />
-						)}
-						<p className="text-muted-foreground">
-							{connected ? t("online") : t("offline")}
-						</p>
-						<span
-							className={cn("h-2 w-2 rounded-full bg-green-500", {
-								"bg-red-500": !connected,
-							})}
-						></span>
-					</GlassButton>
-				</section>
-			</GlassCard>
-			<div className="w-full flex justify-between sm:hidden mt-1">
-				<DashboardLink />
+					<div className="hidden sm:flex">
+						<DashboardLink />
+					</div>
+				</nav>
+				<div className="sm:hidden">
+					<DashboardLink />
+				</div>
+			</div>
+			<div className="sm:hidden">
 				<Links />
 			</div>
-			<Overview loading={brandingLoading} />
-		</div>
+			{home ? (
+				<div className="monitor-hero">
+					<div className="hero-copy">
+						<div className="monitor-meta">
+							{connection}
+							<Clock />
+						</div>
+						<h1>{t("terminal.heading")}</h1>
+						<p>{customDesc}</p>
+					</div>
+					{!config.disableAnimatedMan && (
+						<img
+							src={config.customIllustration || "/server-stack.svg"}
+							width={360}
+							height={214}
+							alt=""
+							className="rack-art"
+						/>
+					)}
+				</div>
+			) : (
+				<div className="monitor-meta detail-meta">
+					{connection}
+					<Clock />
+					{config.customDesc && <span>{config.customDesc}</span>}
+				</div>
+			)}
+		</header>
 	);
 }
 
@@ -253,7 +234,7 @@ function Links() {
 	if (!links) return null;
 
 	return (
-		<div className="flex items-center gap-2 w-fit">
+		<div className="custom-links">
 			{links.map((link, index) => {
 				return (
 					<a
@@ -261,7 +242,7 @@ function Links() {
 						href={link.link}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="flex items-center gap-1 text-sm font-medium opacity-50 transition-opacity hover:opacity-100"
+						className="site-link"
 					>
 						{link.name}
 					</a>
@@ -318,62 +299,13 @@ function DashboardLink() {
 			<a
 				href={"/dashboard"}
 				rel="noopener noreferrer"
-				className="flex items-center text-nowrap gap-1 text-sm font-medium opacity-50 transition-opacity hover:opacity-100"
+				className="dashboard-link"
 			>
 				{!isLogin && t("login")}
-				{isLogin && t("dashboard")}
+				{isLogin && t("dashboard")} <ArrowUpRight size={16} aria-hidden />
 			</a>
 		</div>
 	);
 }
 
-function Overview({ loading }: { loading: boolean }) {
-	const { t } = useTranslation();
-	const time = useCurrentTime();
-	const [mounted, setMounted] = useState(false);
-
-	useEffect(() => {
-		setMounted(true);
-	}, []);
-
-	if (loading) {
-		return (
-			<section
-				aria-hidden="true"
-				className="mt-10 flex h-[45px] flex-col justify-center gap-2 md:mt-16 header-timer"
-			>
-				<SkeletonBar className="h-5 w-28" />
-				<SkeletonBar className="h-4 w-48" />
-			</section>
-		);
-	}
-
-	return (
-		<section className={"mt-10 flex flex-col md:mt-16 header-timer"}>
-			<h1 className="glass-overview-heading">{t("overview")}</h1>
-			<div className="flex items-center gap-1">
-				<p className="text-sm font-medium opacity-50">{t("whereTheTimeIs")}</p>
-				{mounted ? (
-					<div className="flex items-center font-medium text-sm">
-						<span className="tabular-nums">
-							{String(time.hh).padStart(2, "0")}
-						</span>
-						<span className="mb-px font-medium text-sm opacity-50">:</span>
-						<span className="tabular-nums">
-							{String(time.mm).padStart(2, "0")}
-						</span>
-						<span className="mb-px font-medium text-sm opacity-50">:</span>
-						<span className="font-medium text-sm">
-							<span className="tabular-nums">
-								{String(time.ss).padStart(2, "0")}
-							</span>
-						</span>
-					</div>
-				) : (
-					<Skeleton className="h-[21px] w-16 animate-none rounded-[5px] bg-muted-foreground/10" />
-				)}
-			</div>
-		</section>
-	);
-}
 export default Header;

@@ -76,7 +76,7 @@ export default function GlobalMap({
 				"bg-card/70 rounded-lg  p-4": customBackgroundImage,
 			})}
 		>
-			<p className="text-sm font-medium opacity-40">
+			<p className="text-sm font-mono text-muted-foreground">
 				{t("map.Distributions")} {countryList.length} {t("map.Regions")}
 			</p>
 			<div className="w-full overflow-x-auto">
